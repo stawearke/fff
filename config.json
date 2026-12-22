@@ -1,0 +1,1 @@
+{"portWS":7000,"portUS":7001,"portES":7002,"loggerFile":"app.log","minThreads":10,"maxThreads":100,"timeout":120,"basepathWebService":"http://localhost:7000","basepathUserService":"http://localhost:7001","basepathEventService":"http://localhost:7002","username":"root","password":"localdev","db":"tickets","dbHostname":"jdbc:mysql://db:3306/"}
