@@ -70,7 +70,7 @@ public class Pro4Server {
 	 * @return
 	 */
 	private QueuedThreadPool getThreadpool(int minThreads, int maxThreads, int idleTimeout) {
-		return new QueuedThreadPool(minThreads, maxThreads, idleTimeout);
+		return new QueuedThreadPool(maxThreads, minThreads, idleTimeout);
 	}
 
 	/**
