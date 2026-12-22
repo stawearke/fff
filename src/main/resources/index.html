@@ -1,59 +1,149 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tickets</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ticket Office</title>
 <style>
-:root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--fg:#1c1c22;--a:#4f46e5}
-@media(prefers-color-scheme:dark){:root{--bg:#121216;--card:#1d1d24;--fg:#eee;--a:#818cf8}}
-body{font:15px system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:760px;margin:auto;padding:16px}
-section{background:var(--card);border-radius:12px;padding:16px;margin:12px 0}
-input,button{font:inherit;padding:8px;margin:4px 4px 4px 0;border-radius:8px;border:1px solid #8886}
-button{background:var(--a);color:#fff;border:0;cursor:pointer}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #8883;padding:6px 0}
-#msg{position:sticky;top:0;background:var(--card);padding:10px;border-radius:8px}
-</style></head><body>
-<h1>Tickets</h1><div id="msg">Create a user or load one by ID to start.</div>
-<section><h3>Account</h3>
-<form id="new"><input name="username" placeholder="New username" maxlength="30" pattern="[A-Za-z0-9 _.\-]+" required><button>Create user</button></form>
-<form id="load"><input name="id" type="number" min="1" placeholder="User ID" required><button>Load user</button></form>
-<b id="who">No user selected</b><div id="mine"></div></section>
-<section><h3>Events</h3><div id="events"></div></section>
-<section><h3>Create event</h3><form id="ev"><input name="eventname" placeholder="Event name" maxlength="30" pattern="[A-Za-z0-9 _.\-]+" required><input name="numtickets" type="number" min="1" placeholder="Tickets" required><button>Create</button></form></section>
-<section><h3>Transfer tickets</h3><form id="tr"><input name="eventid" type="number" min="1" placeholder="Event ID" required><input name="tickets" type="number" min="1" placeholder="Qty" required><input name="targetuser" type="number" min="1" placeholder="To user ID" required><button>Transfer</button></form></section>
+:root{color-scheme:light dark;--bg:#f4f5fa;--card:#fff;--fg:#1b1c24;--mute:#666a7a;--a:#4f46e5;--line:#8884}
+@media(prefers-color-scheme:dark){:root{--bg:#101116;--card:#1a1c25;--fg:#eef;--mute:#a3a7b8;--a:#6d66f0}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:820px;padding:16px;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+h1{margin:8px 0 0}h2{font-size:18px;margin:0}
+p,small{color:var(--mute);margin:4px 0 10px}
+form,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,button{font:inherit;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button{background:var(--a);border-color:var(--a);color:#fff;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.row{justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
+.row input{width:76px}
+#bar{position:sticky;top:0;z-index:1;background:var(--card);border:2px solid var(--a);border-radius:12px;padding:10px 14px;margin:12px 0}
+#msg{color:var(--mute)}#msg.bad{color:#e5484d}
+ol{padding-left:20px}
+</style>
+</head>
+<body>
+<h1>Ticket Office</h1>
+<p>Create events, buy tickets and send them to other people.</p>
+<div id="bar"><b id="who">Not signed in. Start at step 1.</b><div id="msg" role="status"></div></div>
+
+<section>
+<h2>How it works</h2>
+<ol>
+<li><b>Choose who you are.</b> Each person gets a number called a user ID.</li>
+<li><b>Buy tickets</b> for an event. The number left goes down.</li>
+<li><b>Check your tickets.</b></li>
+<li><b>Send tickets</b> to someone else using their user ID.</li>
+</ol>
+<small>You can also add your own event at the bottom. No money is charged and there are no passwords.</small>
+</section>
+
+<section>
+<h2>1. Choose who you are</h2>
+<p>New here? Pick a name that is not taken. Returning? Enter your ID. The demo user is ID 1.</p>
+<form id="new"><input name="username" placeholder="Your name" maxlength="30" pattern="[A-Za-z0-9 _.\-]+" required><button>Create my account</button></form>
+<form id="load" style="margin-top:8px"><input name="id" type="number" min="1" placeholder="Your user ID" required><button>Sign in</button></form>
+</section>
+
+<section>
+<h2>2. Buy tickets</h2>
+<p>Set how many you want, then press Buy.</p>
+<div id="events"></div>
+</section>
+
+<section>
+<h2>3. My tickets</h2>
+<div id="mine"><small>Sign in to see your tickets.</small></div>
+</section>
+
+<section>
+<h2>4. Send tickets to someone</h2>
+<p>The other person needs an account first. Ask them for their user ID.</p>
+<form id="tr">
+<select name="eventid" required></select>
+<input name="tickets" type="number" min="1" placeholder="How many" required>
+<input name="targetuser" type="number" min="1" placeholder="Their user ID" required>
+<button>Send</button>
+</form>
+</section>
+
+<section>
+<h2>Organiser: add an event</h2>
+<p>It appears in step 2 for everyone.</p>
+<form id="ev"><input name="eventname" placeholder="Event name" maxlength="30" pattern="[A-Za-z0-9 _.\-]+" required><input name="numtickets" type="number" min="1" placeholder="Total tickets" required><button>Add event</button></form>
+</section>
+
 <script>
 let uid=0;
-const $=s=>document.querySelector(s), say=t=>$('#msg').textContent=t;
-async function api(path,body){
+const $=s=>document.querySelector(s);
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text??'';return e};
+const say=(t,bad)=>{$('#msg').textContent=t;$('#msg').className=bad?'bad':''};
+const need=()=>{if(!uid)throw Error('Sign in first (step 1).')};
+
+async function api(path,body,fail){
   const r=await fetch(path,body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const t=await r.text(); let d={}; try{d=JSON.parse(t)}catch(e){}
-  if(!r.ok) throw Error(d.error||d.message||'Request failed ('+r.status+')');
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok)throw Error(fail||d.error||'Something went wrong.');
   return d;
 }
-function row(box,text,btn){const d=document.createElement('div');d.className='row';d.append(text);if(btn)d.append(btn);box.append(d)}
+
 async function events(){
-  const box=$('#events');let list=[];
+  let list=[];
   try{list=await api('/events')}catch(e){}
-  box.textContent=list.length?'':'No events yet.';
+  const box=$('#events');box.textContent=list.length?'':'No events yet. Add one below.';
   for(const e of list){
-    const b=document.createElement('button');b.textContent='Buy';b.disabled=!e.avail;
+    const row=el('div'),info=el('div'),act=el('div'),n=el('input'),b=el('button',e.avail?'Buy':'Sold out');
+    row.className='row';
+    info.append(el('b',e.eventname),el('br'),el('small',`${e.avail} left, ${e.purchased} sold`));
+    n.type='number';n.min=1;n.max=e.avail;n.value=1;n.disabled=b.disabled=!e.avail;
+    n.setAttribute('aria-label','How many tickets for '+e.eventname);
     b.onclick=()=>run(async()=>{
-      if(!uid) throw Error('Load a user first');
-      const n=Number(prompt('How many tickets?','1'));
-      if(!n) return;
-      await api(`/events/${e.eventid}/purchase/${uid}`,{tickets:n});say('Purchased');
+      need();
+      const q=Number(n.value);
+      if(!Number.isInteger(q)||q<1||q>e.avail)throw Error(`Choose between 1 and ${e.avail}.`);
+      await api(`/events/${e.eventid}/purchase/${uid}`,{tickets:q},'Could not buy those tickets.');
+      say(`You bought ${q} for ${e.eventname}.`);
     });
-    row(box,`#${e.eventid} ${e.eventname} · ${e.avail} left · ${e.purchased} sold`,b);
+    act.append(n,' ',b);row.append(info,act);box.append(row);
   }
 }
-async function user(){
+
+async function mine(){
+  const pick=$('#tr select');
+  pick.replaceChildren(new Option('Choose an event',''));
   if(!uid)return;
-  const u=await api('/users/'+uid), box=$('#mine'), c={};
-  $('#who').textContent=`${u.username} (ID ${u.userid})`;box.textContent='';
-  for(const t of u.tickets){c[t.eventid]??={name:t.eventname,n:0};c[t.eventid].n++}
-  for(const [id,v] of Object.entries(c)) row(box,`#${id} ${v.name} × ${v.n}`);
+  const u=await api('/users/'+uid),count={},box=$('#mine');
+  $('#who').textContent=`Signed in as ${u.username}. Your user ID is ${u.userid}.`;
+  for(const t of u.tickets){count[t.eventid]??={name:t.eventname,n:0};count[t.eventid].n++}
+  box.textContent='';
+  for(const [id,c] of Object.entries(count)){
+    const row=el('div');row.className='row';
+    row.append(el('b',c.name),el('span',c.n+(c.n>1?' tickets':' ticket')));
+    box.append(row);
+    pick.add(new Option(`${c.name} (you have ${c.n})`,id));
+  }
+  if(!box.children.length)box.append(el('small','No tickets yet. Buy some in step 2.'));
 }
-async function run(fn){try{await fn();await events();await user()}catch(e){say(e.message)}}
-function on(id,fn){$(id).onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));run(async()=>{await fn(f);e.target.reset()})}}
-on('#new',async f=>{uid=(await api('/users/create',f)).userid;say('User created. Your ID is '+uid)});
-on('#load',async f=>{await api('/users/'+f.id);uid=+f.id;say('User loaded')});
-on('#ev',async f=>{if(!uid)throw Error('Load a user first');await api('/events/create',{userid:uid,eventname:f.eventname,numtickets:+f.numtickets});say('Event created')});
-on('#tr',async f=>{if(!uid)throw Error('Load a user first');await api(`/users/${uid}/tickets/transfer`,{eventid:+f.eventid,tickets:+f.tickets,targetuser:+f.targetuser});say('Transferred')});
+
+async function run(fn){
+  try{say('Working...');$('#msg').textContent='';await fn();await events();await mine()}
+  catch(e){say(e.message,true)}
+}
+function on(id,fn){
+  $(id).onsubmit=ev=>{
+    ev.preventDefault();
+    const form=ev.target,f=Object.fromEntries(new FormData(form));
+    run(async()=>{await fn(f);form.reset()});
+  };
+}
+
+on('#new',async f=>{uid=(await api('/users/create',f,'That name is taken. Try another, or sign in with your ID.')).userid;say(`Account created. Remember your ID: ${uid}.`)});
+on('#load',async f=>{await api('/users/'+f.id,null,'No user has that ID.');uid=Number(f.id);say('Signed in.')});
+on('#ev',async f=>{need();await api('/events/create',{userid:uid,eventname:f.eventname,numtickets:Number(f.numtickets)},'Could not add the event.');say('Event added.')});
+on('#tr',async f=>{need();await api(`/users/${uid}/tickets/transfer`,{eventid:Number(f.eventid),tickets:Number(f.tickets),targetuser:Number(f.targetuser)},'Could not send. Check the ID and how many you have.');say('Tickets sent.')});
+
 run(async()=>{});
-</script></body></html>
+</script>
+</body>
+</html>
