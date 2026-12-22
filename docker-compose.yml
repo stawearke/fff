@@ -1,0 +1,10 @@
+services:
+  db:
+    image: mysql:8.0
+    environment: {MYSQL_ROOT_PASSWORD: localdev, MYSQL_DATABASE: tickets}
+    volumes: ["./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+    healthcheck: {test: "mysqladmin ping -h 127.0.0.1 -plocaldev", interval: 5s, retries: 30}
+  app:
+    build: .
+    ports: ["127.0.0.1:7000:7000"]
+    depends_on: {db: {condition: service_healthy}}
